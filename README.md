@@ -90,3 +90,8 @@ docker run --rm \
 - **[amd/Qwen3.8-Flash-Next-Quark-TokenPLE-AWQ-UINT4](https://huggingface.co/amd/Qwen3.8-Flash-Next-Quark-TokenPLE-AWQ-UINT4)** 与 **[vLLM PR #64369](https://github.com/vllm-project/vllm/pull/64369)**：提供了 `1.27 GB` `per_token` PLE 嵌入表（`model-per_token_table.safetensors`）及 `Qwen4ExpPerTokenEmbedding` 的实现思路。
 - **[Qwen/Qwen3.8-Flash-Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next)** 与 **[vllm-project/vllm](https://github.com/vllm-project/vllm)**：原版基础模型与开源推理引擎。
 
+### 版权与许可声明
+
+- 本仓库整体采用 **Apache License 2.0**（见 `LICENSE`）。
+- 仓库中基于 `ElectroHobo/qwen38-flash-next-3bpw-1x-cmp170hx-recipe`（MIT License，`Copyright (c) 2026 ElectroHobo`、`Copyright (c) 2026 Morrowmake`）及 `vLLM` / `Morrowmake/vllm-cmp170hx`（Apache-2.0）衍生修改的文件，其完整版权与许可声明详见 [NOTICE](NOTICE)。
+
