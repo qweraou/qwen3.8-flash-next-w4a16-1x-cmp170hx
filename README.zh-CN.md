@@ -82,15 +82,20 @@ docker run --rm \
 
 ---
 
-## 五、致谢（Acknowledgements）
+## 五、致谢与上游版权声明（Acknowledgements）
 
 本项目的部署方案与补丁基于以下开源项目与社区成果构建，在此表示感谢：
 
-- **[ElectroHobo/qwen38-flash-next-3bpw-1x-cmp170hx-recipe](https://github.com/ElectroHobo/qwen38-flash-next-3bpw-1x-cmp170hx-recipe)**：提供了 NVIDIA CMP 170HX (`sm_80`) 下 `qwen4_exp` 的核心适配补丁（`patches/` 中的 `model.py`、`ple_layer.py`、`gdn_recover` 等均基于该项目修改）。
-- **[Morrowmake/vllm-cmp170hx](https://github.com/morrowmake/vllm-cmp170hx)**（`ghcr.io/morrowmake/vllm-cmp170hx:nju`）：提供了针对 CMP 170HX 优化的 vLLM 容器镜像与 `sm_80` 插件。
+- **[ElectroHobo/qwen38-flash-next-3bpw-1x-cmp170hx-recipe](https://github.com/ElectroHobo/qwen38-flash-next-3bpw-1x-cmp170hx-recipe)**（MIT 许可证，引用元数据：[CITATION.cff](https://github.com/ElectroHobo/qwen38-flash-next-3bpw-1x-cmp170hx-recipe/blob/main/CITATION.cff)）：提供了 NVIDIA CMP 170HX (`sm_80`) 下 `qwen4_exp` 的核心适配补丁（`patches/` 中的 `model.py`、`ple_layer.py`、`gdn_recover` 等均基于该项目修改）。
 - **[VnimanieAI/Qwen3.8-Flash-Next-W4A16](https://huggingface.co/VnimanieAI/Qwen3.8-Flash-Next-W4A16)**：提供了兼容 Marlin 内核的对称 INT4（`compressed-tensors`）量化权重。
 - **[amd/Qwen3.8-Flash-Next-Quark-TokenPLE-AWQ-UINT4](https://huggingface.co/amd/Qwen3.8-Flash-Next-Quark-TokenPLE-AWQ-UINT4)** 与 **[vLLM PR #64369](https://github.com/vllm-project/vllm/pull/64369)**：提供了 `1.27 GB` `per_token` PLE 嵌入表（`model-per_token_table.safetensors`）及 `Qwen4ExpPerTokenEmbedding` 的实现思路。
-- **[Qwen/Qwen3.8-Flash-Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next)** 与 **[vllm-project/vllm](https://github.com/vllm-project/vllm)**：原版基础模型与开源推理引擎。
+
+### 上游 `qwen38-flash-next-3bpw-1x-cmp170hx-recipe` 声明的致谢与引用
+
+- **[Morrowmake](https://github.com/Morrowmake)** — 本程序运行所依赖的 [vllm-cmp170hx](https://github.com/Morrowmake/vllm-cmp170hx) 引擎和镜像（`ghcr.io/morrowmake/vllm-cmp170hx:nju`），以及 [Qwen3.8-Flash-Next 配方](https://github.com/Morrowmake/qwen38-flash-next-cmp170hx-recipe)（MIT 许可证），`qwen38-recipe` 的脚本均源自该配方。
+- **[Qwen](https://huggingface.co/Qwen/Qwen3.8-Flash-Next)** — `Qwen3.8-Flash-Next`（Qwen 社区许可证 1.0）。
+- **[vLLM](https://github.com/vllm-project/vllm)** — Morrowmake 引擎所基于的上游项目（Apache-2.0）。
+- **[klee100](https://huggingface.co/klee100/Qwen3.8-Flash-Next-AutoRound-3bpw-MTP)**（`3 bpw AutoRound 检查点`）、**[halt95](https://huggingface.co/halt95/Qwen3.8-Flash-Next-W4A16-Merlin)**（`W4A16 检查点`）、**[RadixArk](https://huggingface.co/RadixArk/Qwen3.8-Flash-Next-NVFP4)**（`FP8 n-gram 表`）、**Intel**（`AutoRound` 量化方法）、**MiaAI-Lab**（基准协议）以及 **[inco.ai](https://huggingface.co/incoai/Qwen3.8-Flash-Next-DFlash2)**（`DFlash 2` 草稿模型，Apache-2.0）— 见 `ElectroHobo` 仓库的 [CITATION.cff](https://github.com/ElectroHobo/qwen38-flash-next-3bpw-1x-cmp170hx-recipe/blob/main/CITATION.cff)。
 
 ### 版权与许可声明
 

@@ -82,15 +82,20 @@ docker run --rm \
 
 ---
 
-## 5. Acknowledgements
+## 5. Acknowledgements & Upstream Credits
 
 This deployment recipe and its patches build upon the following open-source projects and community work:
 
-- **[ElectroHobo/qwen38-flash-next-3bpw-1x-cmp170hx-recipe](https://github.com/ElectroHobo/qwen38-flash-next-3bpw-1x-cmp170hx-recipe)**: Provides the `sm_80` / CMP 170HX adaptation patches for `qwen4_exp` (`patches/model.py`, `patches/ple_layer.py`, `gdn_recover`, etc. are derived from this repository).
-- **[Morrowmake/vllm-cmp170hx](https://github.com/morrowmake/vllm-cmp170hx)** (`ghcr.io/morrowmake/vllm-cmp170hx:nju`): Provides the CMP 170HX-optimized vLLM container image and `sm_80` plugin.
-- **[VnimanieAI/Qwen3.8-Flash-Next-W4A16](https://huggingface.co/VnimanieAI/Qwen3.8-Flash-Next-W4A16)**: Provides the Marlin-compatible symmetric INT4 (`compressed-tensors`) weights.
+- **[ElectroHobo/qwen38-flash-next-3bpw-1x-cmp170hx-recipe](https://github.com/ElectroHobo/qwen38-flash-next-3bpw-1x-cmp170hx-recipe)** (MIT License, [CITATION.cff](https://github.com/ElectroHobo/qwen38-flash-next-3bpw-1x-cmp170hx-recipe/blob/main/CITATION.cff)): Provides the `sm_80` / CMP 170HX adaptation patches for `qwen4_exp` (`patches/model.py`, `patches/ple_layer.py`, `gdn_recover`, etc. are derived from this repository).
+- **[VnimanieAI/Qwen3.8-Flash-Next-W4A16](https://huggingface.co/VnimanieAI/Qwen3.8-Flash-Next-W4A16)**: Provides the Marlin-compatible symmetric INT4 (`compressed-tensors`) weights used in this recipe.
 - **[amd/Qwen3.8-Flash-Next-Quark-TokenPLE-AWQ-UINT4](https://huggingface.co/amd/Qwen3.8-Flash-Next-Quark-TokenPLE-AWQ-UINT4)** & **[vLLM PR #64369](https://github.com/vllm-project/vllm/pull/64369)**: Provide the `1.27 GB` `per_token` PLE table (`model-per_token_table.safetensors`) and the `Qwen4ExpPerTokenEmbedding` design.
-- **[Qwen/Qwen3.8-Flash-Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next)** & **[vllm-project/vllm](https://github.com/vllm-project/vllm)**: Base model and inference engine.
+
+### Upstream Credits from `qwen38-flash-next-3bpw-1x-cmp170hx-recipe`
+
+- **[Morrowmake](https://github.com/Morrowmake)** — the [vllm-cmp170hx](https://github.com/Morrowmake/vllm-cmp170hx) engine and image (`ghcr.io/morrowmake/vllm-cmp170hx:nju`), and the [Qwen3.8-Flash-Next recipe](https://github.com/Morrowmake/qwen38-flash-next-cmp170hx-recipe) (MIT License) from which the `qwen38-recipe` scripts descend.
+- **[Qwen](https://huggingface.co/Qwen/Qwen3.8-Flash-Next)** — `Qwen3.8-Flash-Next` (Qwen Community License 1.0).
+- **[vLLM](https://github.com/vllm-project/vllm)** — the upstream project (Apache-2.0) that Morrowmake's engine forks.
+- **[klee100](https://huggingface.co/klee100/Qwen3.8-Flash-Next-AutoRound-3bpw-MTP)** (`3 bpw AutoRound checkpoint`), **[halt95](https://huggingface.co/halt95/Qwen3.8-Flash-Next-W4A16-Merlin)** (`W4A16 checkpoint`), **[RadixArk](https://huggingface.co/RadixArk/Qwen3.8-Flash-Next-NVFP4)** (`FP8 n-gram table`), **Intel** (`AutoRound`), **MiaAI-Lab** (`benchmark protocol`), and **[inco.ai](https://huggingface.co/incoai/Qwen3.8-Flash-Next-DFlash2)** (`DFlash 2 drafter`, Apache-2.0) — credited by `ElectroHobo/qwen38-flash-next-3bpw-1x-cmp170hx-recipe` ([CITATION.cff](https://github.com/ElectroHobo/qwen38-flash-next-3bpw-1x-cmp170hx-recipe/blob/main/CITATION.cff)).
 
 ### License & Copyright Notice
 
