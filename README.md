@@ -55,18 +55,22 @@ docker run --rm \
 
 ## 四、启动服务
 
-1. 准备依赖的 `qwen38-recipe` 基础补丁目录（用于 `gdn_recover` 与 `sm_80` 辅助文件），复制并配置 `.env`：
+1. 克隆依赖的 `qwen38-recipe` 基础补丁仓库（提供 `gdn_recover` 与 `sm_80` 辅助文件，与本仓库同级存放即可）：
+   ```bash
+   git clone https://github.com/ElectroHobo/qwen38-flash-next-3bpw-1x-cmp170hx-recipe.git ../qwen38-recipe
+   ```
+2. 复制并配置 `.env`：
    ```bash
    cp .env.example .env
-   # 编辑 .env 设置 MODEL_DIR、QWEN38_RECIPE_DIR 和 VLLM_API_KEY
+   # 编辑 .env 设置 MODEL_DIR、QWEN38_RECIPE_DIR（默认 ../qwen38-recipe）和 VLLM_API_KEY
    mkdir -p cache/tmp
    ```
-2. 启动容器：
+3. 启动容器：
    ```bash
    docker compose up -d
    docker logs -f qwen38-w4a16-tokenple-1x
    ```
-3. 测试接口（OpenAI 兼容，模型 ID 为 `qwen3.8-flash-next`）：
+4. 测试接口（OpenAI 兼容，模型 ID 为 `qwen3.8-flash-next`）：
    ```bash
    curl http://127.0.0.1:8000/v1/chat/completions \
      -H "Content-Type: application/json" \
