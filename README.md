@@ -1,0 +1,73 @@
+# Qwen3.8-Flash-Next-W4A16 (Marlin INT4 + TokenPLE) 单卡 CMP 170HX 80GB 部署指南
+
+本仓库记录如何在单张 **NVIDIA CMP 170HX（80GB HBM2e, `sm_80`）** 上部署 **`VnimanieAI/Qwen3.8-Flash-Next-W4A16`**（对称 INT4、`compressed-tensors` 格式），并通过嫁接 **`TokenPLE`（1.27 GB `model-per_token_table.safetensors`）** 替代原版 102.4 GB 的 n-gram PLE 表，实现**纯显存常驻、Marlin Tensor Core 加速、256K 上下文 2 并发**。
+
+## 实测性能（单卡 NVIDIA CMP 170HX 80GB）
+
+| 配置项 | 实测结果 |
+|---|---|
+| 推理引擎 | `ghcr.io/morrowmake/vllm-cmp170hx:nju` (vLLM `0.32.0rc1`) |
+| MoE & Linear 算子 | `MARLIN` WNA16 MoE + `MarlinLinearKernel`（MoE + `self_attn` 全走 Marlin） |
+| 模型显存占用 | `68.78 GiB`（加载耗时 ~77s） |
+| KV Cache（`--kv-cache-dtype fp8`） | `6.97 GiB`（**`542,471` tokens**，256K 上下文并发 **`2.07x`**） |
+| 单并发解码速度（`fp8` KV） | **`94.40 ~ 95.66 tokens/s`**，TTFT `0.280s` |
+| 单并发解码速度（`auto`/BF16 KV） | **`98.55 ~ 99.47 tokens/s`**，TTFT `0.258s`（`270,700` tokens，1× 256K） |
+
+---
+
+## 一、模型下载（跳过 89.41 GiB 纯 PLE 分片）
+
+原版 [`VnimanieAI/Qwen3.8-Flash-Next-W4A16`](https://huggingface.co/VnimanieAI/Qwen3.8-Flash-Next-W4A16) 总计 167.49 GiB，其中 `model-00002.safetensors` ~ `model-00016.safetensors`（共 15 个文件，89.41 GiB）全部为 n-gram PLE 表，**可直接跳过不下载**。
+
+1. **从 `VnimanieAI/Qwen3.8-Flash-Next-W4A16` 下载以下文件（约 78.12 GiB）**：
+   - `model-00001.safetensors`
+   - `model-00017.safetensors` ~ `model-00030.safetensors`
+   - 所有非 `.safetensors` 文件（`config.json`、`model.safetensors.index.json`、`tokenizer*`、`vocab.json`、`merges.txt` 等）
+2. **从 [`amd/Qwen3.8-Flash-Next-Quark-TokenPLE-AWQ-UINT4`](https://huggingface.co/amd/Qwen3.8-Flash-Next-Quark-TokenPLE-AWQ-UINT4) 单独下载**：
+   - `model-per_token_table.safetensors`（1.27 GB）
+
+---
+
+## 二、嫁接 TokenPLE（剔除残留 n-gram PLE）
+
+`model-00001.safetensors` 和 `model-00017.safetensors` 中仍混有 5.96 GiB 的 n-gram PLE 张量。使用容器内 Python 环境运行 `scripts/graft_tokenple.py` 即可自动完成分片瘦身、索引更新和配置修改：
+
+```bash
+docker run --rm \
+  -v /path/to/Qwen3.8-Flash-Next-W4A16:/model \
+  -v /path/to/model-per_token_table.safetensors:/per_token.safetensors:ro \
+  -v "$(pwd)/scripts:/scripts:ro" \
+  --entrypoint /opt/venv/bin/python \
+  ghcr.io/morrowmake/vllm-cmp170hx:nju \
+  /scripts/graft_tokenple.py --model-dir /model --per-token-table /per_token.safetensors
+```
+
+---
+
+## 三、关键补丁说明（`patches/`）
+
+1. `patches/qwen4_exp_nvidia_ple_layer.py`：在 NVIDIA 后端实现 `Qwen4ExpPerTokenEmbedding`（对应 vLLM PR #64369 的 `ple_embedding_mode: "per_token"`），直接从 `model-per_token_table.safetensors` 加载 `[vocab_size, ple_embed_dim]` 嵌入表。
+2. `patches/qwen4_exp_nvidia_model.py` 与 `patches/qwen4_exp_nvidia_qsa.py`：将 `qkv_proj`（Marlin INT4）与 `indexer.index_qk_proj`（BF16）拆分开，避免 `compressed-tensors` 报 `Found different quantization schemes for the shards of qkv_proj` 错误。
+
+---
+
+## 四、启动服务
+
+1. 准备依赖的 `qwen38-recipe` 基础补丁目录（用于 `gdn_recover` 与 `sm_80` 辅助文件），复制并配置 `.env`：
+   ```bash
+   cp .env.example .env
+   # 编辑 .env 设置 MODEL_DIR、QWEN38_RECIPE_DIR 和 VLLM_API_KEY
+   mkdir -p cache/tmp
+   ```
+2. 启动容器：
+   ```bash
+   docker compose up -d
+   docker logs -f qwen38-w4a16-tokenple-1x
+   ```
+3. 测试接口（OpenAI 兼容，模型 ID 为 `qwen3.8-flash-next`）：
+   ```bash
+   curl http://127.0.0.1:8000/v1/chat/completions \
+     -H "Content-Type: application/json" \
+     -H "Authorization: Bearer $VLLM_API_KEY" \
+     -d '{"model":"qwen3.8-flash-next","messages":[{"role":"user","content":"你好"}],"max_tokens":64}'
+   ```
