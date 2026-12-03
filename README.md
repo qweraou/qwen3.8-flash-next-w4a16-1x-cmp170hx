@@ -77,3 +77,16 @@ docker run --rm \
      -H "Authorization: Bearer $VLLM_API_KEY" \
      -d '{"model":"qwen3.8-flash-next","messages":[{"role":"user","content":"你好"}],"max_tokens":64}'
    ```
+
+---
+
+## 五、致谢（Acknowledgements）
+
+本项目的部署方案与补丁基于以下开源项目与社区成果构建，在此表示感谢：
+
+- **[ElectroHobo/qwen38-flash-next-3bpw-1x-cmp170hx-recipe](https://github.com/ElectroHobo/qwen38-flash-next-3bpw-1x-cmp170hx-recipe)**：提供了 NVIDIA CMP 170HX (`sm_80`) 下 `qwen4_exp` 的核心适配补丁（`patches/` 中的 `model.py`、`ple_layer.py`、`gdn_recover` 等均基于该项目修改）。
+- **[Morrowmake/vllm-cmp170hx](https://github.com/morrowmake/vllm-cmp170hx)**（`ghcr.io/morrowmake/vllm-cmp170hx:nju`）：提供了针对 CMP 170HX 优化的 vLLM 容器镜像与 `sm_80` 插件。
+- **[VnimanieAI/Qwen3.8-Flash-Next-W4A16](https://huggingface.co/VnimanieAI/Qwen3.8-Flash-Next-W4A16)**：提供了兼容 Marlin 内核的对称 INT4（`compressed-tensors`）量化权重。
+- **[amd/Qwen3.8-Flash-Next-Quark-TokenPLE-AWQ-UINT4](https://huggingface.co/amd/Qwen3.8-Flash-Next-Quark-TokenPLE-AWQ-UINT4)** 与 **[vLLM PR #64369](https://github.com/vllm-project/vllm/pull/64369)**：提供了 `1.27 GB` `per_token` PLE 嵌入表（`model-per_token_table.safetensors`）及 `Qwen4ExpPerTokenEmbedding` 的实现思路。
+- **[Qwen/Qwen3.8-Flash-Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next)** 与 **[vllm-project/vllm](https://github.com/vllm-project/vllm)**：原版基础模型与开源推理引擎。
+
