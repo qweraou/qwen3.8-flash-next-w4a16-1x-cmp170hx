@@ -10,8 +10,10 @@
 | MoE & Linear 算子 | `MARLIN` WNA16 MoE + `MarlinLinearKernel`（MoE + `self_attn` 全走 Marlin） |
 | 模型显存占用 | `68.78 GiB`（加载耗时 ~77s） |
 | KV Cache（`--kv-cache-dtype fp8`） | `6.97 GiB`（**`542,471` tokens**，256K 上下文并发 **`2.07x`**） |
-| 单并发解码速度（`fp8` KV） | **`94.40 ~ 95.66 tokens/s`**，TTFT `0.280s` |
+| 单并发解码速度（`fp8` KV） | **`94.40 ~ 95.66 tokens/s`**，TTFT `0.280s`（76 prompt tokens） |
 | 单并发解码速度（`auto`/BF16 KV） | **`98.55 ~ 99.47 tokens/s`**，TTFT `0.258s`（`270,700` tokens，1× 256K） |
+| 2 并发编码速度（Prefill，`fp8` KV） | 聚合 **`2,425.3 tokens/s`**（单路 `3,581` tokens，共 `7,162` tokens，TTFT `2.718s ~ 2.953s`） |
+| 2 并发解码速度（Decode，`fp8` KV） | 聚合 **`164.59 tokens/s`**（单路平均 **`82.30 tokens/s`**：`84.71` / `79.88 tokens/s`，各生成 `300` tokens） |
 
 ---
 
